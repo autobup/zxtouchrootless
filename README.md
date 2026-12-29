@@ -1,7 +1,8 @@
 # ZXTouch Rootless
 
 > **autobup fork of [itzzace/zxtouchrootless](https://github.com/itzzace/zxtouchrootless), changed December 2026.**
-> Port 6000 listens on `127.0.0.1` only, so scripts must run on the device and remote control from a computer does not work.
+> The Sileo package is named **AppTouch** (`com.ias.apptouch`).
+> Port 6000 listens on `127.0.0.1` only: it is closed to Wi-Fi, but still open to scripts on the device and to USB port forwarding.
 > Sileo source: `https://autobup.github.io/ias-repo/`
 > To release: raise `Version` in `control` and `pccontrol/control`, then push a matching `v*` tag.
 

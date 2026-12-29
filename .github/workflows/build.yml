@@ -92,8 +92,8 @@ jobs:
           mkdir -p artifacts
           DEB=$(ls packages/*.deb | head -1)
           VERSION=$(grep '^Version:' pccontrol/control | awk '{print $2}')
-          cp "$DEB" "artifacts/com.zjx.ioscontrol_${VERSION}_rootless.deb"
-          echo "Saved: artifacts/com.zjx.ioscontrol_${VERSION}_rootless.deb"
+          cp "$DEB" "artifacts/apptouch_${VERSION}_rootless.deb"
+          echo "Saved: artifacts/apptouch_${VERSION}_rootless.deb"
 
       # ── Roothide build ─────────────────────────────────────────────────────
       - name: Swap postinst for Roothide
@@ -118,8 +118,8 @@ jobs:
         run: |
           DEB=$(ls packages/*.deb | head -1)
           VERSION=$(grep '^Version:' pccontrol/control | awk '{print $2}')
-          cp "$DEB" "artifacts/com.zjx.ioscontrol_${VERSION}_roothide.deb"
-          echo "Saved: artifacts/com.zjx.ioscontrol_${VERSION}_roothide.deb"
+          cp "$DEB" "artifacts/apptouch_${VERSION}_roothide.deb"
+          echo "Saved: artifacts/apptouch_${VERSION}_roothide.deb"
 
       # ── Upload artifacts ───────────────────────────────────────────────────
       - name: Upload Rootless deb
@@ -162,7 +162,7 @@ jobs:
 
             > Python 3 from Procursus is required for `.py` scripts.
 
-  # Same Sileo repo as IAS; needs vars.PAGES_REPO and secrets.PAGES_REPO_PAT.
+  # Same Sileo repo as IAS; needs vars.SILEO_REPO and secrets.PAGES_REPO_PAT.
   publish:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
@@ -177,7 +177,7 @@ jobs:
       - name: Checkout pages repo
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PAGES_REPO }}
+          repository: ${{ vars.SILEO_REPO }}
           token: ${{ secrets.PAGES_REPO_PAT }}
           path: pages-repo
 
