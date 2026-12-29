@@ -161,3 +161,54 @@ jobs:
             2. Install via Filza or SSH: `dpkg -i <file>.deb && killall -9 SpringBoard`
 
             > Python 3 from Procursus is required for `.py` scripts.
+
+  # Same Sileo repo as IAS; needs vars.PAGES_REPO and secrets.PAGES_REPO_PAT.
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ZXTouch-*-deb
+          merge-multiple: true
+          path: new-debs
+
+      - name: Checkout pages repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PAGES_REPO }}
+          token: ${{ secrets.PAGES_REPO_PAT }}
+          path: pages-repo
+
+      - name: Copy new debs into pages repo
+        run: |
+          mkdir -p pages-repo/debs
+          cp new-debs/*.deb pages-repo/debs/
+
+      - name: Build Sileo index
+        run: |
+          sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils
+          cd pages-repo
+          dpkg-scanpackages -m ./debs /dev/null > Packages
+          bzip2 -kf Packages
+          xz -kf Packages
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="IAS Repo" \
+            -o APT::FTPArchive::Release::Label="IAS Repo" \
+            -o APT::FTPArchive::Release::Suite=stable \
+            -o APT::FTPArchive::Release::Codename=ios \
+            -o APT::FTPArchive::Release::Architectures="iphoneos-arm64 iphoneos-arm64e" \
+            -o APT::FTPArchive::Release::Components=main \
+            -o APT::FTPArchive::Release::Description="IAS private repo" \
+            release . > Release
+
+      - name: Push to pages repo
+        run: |
+          cd pages-repo
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add .
+          git diff --staged --quiet \
+            || git commit -m "Release ZXTouch ${{ github.ref_name }}"
+          git push

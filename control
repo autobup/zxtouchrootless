@@ -1,9 +1,9 @@
 Package: com.zjx.ioscontrol
 Name: ZXTouch
-Version: 1.1.0
+Version: 1.1.0-1
 Depends: mobilesubstrate | ellekit, firmware (>= 15.0)
 Architecture: iphoneos-arm64
-Description: ZXTouch Main Application (iOS 15-18)
+Description: ZXTouch Main Application (iOS 15-18), port 6000 on localhost only
 Maintainer: Jason Z
 Author: Jason Z
 Section: Utilities

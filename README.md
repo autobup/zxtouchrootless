@@ -1,5 +1,10 @@
 # ZXTouch Rootless
 
+> **autobup fork of [itzzace/zxtouchrootless](https://github.com/itzzace/zxtouchrootless), changed December 2026.**
+> Port 6000 listens on `127.0.0.1` only, so scripts must run on the device and remote control from a computer does not work.
+> Sileo source: `https://autobup.github.io/ias-repo/`
+> To release: raise `Version` in `control` and `pccontrol/control`, then push a matching `v*` tag.
+
 Rootless and roothide port of ZXTouch for iOS 15 to 18, maintained by [Epic0001](https://github.com/Epic0001/zxtouchrootless).
 
 A system-wide touch simulation library for iOS. It simulates touches, plays back recordings, and runs automation scripts without injecting into any app process.
