@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 #define PORT 6000
-#define ADDR "0.0.0.0"
+#define ADDR "127.0.0.1"
 
 void socketServer(void);
 int notifyClient(UInt8 *msg, CFWriteStreamRef client);
