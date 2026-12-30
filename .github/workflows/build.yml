@@ -14,6 +14,10 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
+    env:
+      # Pinned build tools: review upstream changes before raising either value.
+      THEOS_COMMIT: 2ca47f3a9f40a39fc0f0d4c582adf6b4ddf21b0e
+      SDK_SHA256: 5e0fd3f01266cce4ce012d4a99b38eb56578fca40d09edc81cd83dee958202fb
 
     steps:
       - name: Checkout
@@ -72,14 +76,23 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/theos
-          key: roothide-theos-${{ runner.os }}-v3
+          key: roothide-theos-${{ runner.os }}-${{ env.THEOS_COMMIT }}-${{ env.SDK_SHA256 }}
 
       - name: Install roothide Theos
         if: steps.cache-theos.outputs.cache-hit != 'true'
-        run: bash -c "$(curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos)"
+        run: |
+          brew install ldid xz
+          git init -q "$THEOS"
+          git -C "$THEOS" fetch -q --depth 1 https://github.com/roothide/theos.git "$THEOS_COMMIT"
+          git -C "$THEOS" checkout -q "$THEOS_COMMIT"
+          git -C "$THEOS" submodule update --init --recursive
+          SDK="$RUNNER_TEMP/iPhoneOS16.5.sdk.tar.xz"
+          curl -fsSL -o "$SDK" https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
+          echo "$SDK_SHA256  $SDK" | shasum -a 256 -c -
+          mkdir -p "$THEOS/sdks"
+          tar -xJf "$SDK" -C "$THEOS/sdks"
         env:
           THEOS: ${{ github.workspace }}/theos
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ── Rootless (Dopamine) build ──────────────────────────────────────────
       - name: Build Rootless .deb
