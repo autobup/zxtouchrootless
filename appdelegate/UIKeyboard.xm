@@ -9,7 +9,7 @@ static int gAckToken = NOTIFY_TOKEN_INVALID;
 static int gDataTokens[ZX_KBD_DATA_SLOTS];
 static uint32_t gLastSeq = 0;
 
-%ctor {
+__attribute__((constructor)) static void startKeyboard(void) {
     @autoreleasepool {
         // SpringBoard handles its own windows directly inside pccontrol.
         NSString *bundleId = NSBundle.mainBundle.bundleIdentifier;

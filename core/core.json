@@ -1,0 +1,94 @@
+{
+  "version": "1.1.0-2",
+  "flags": [
+    "-fobjc-arc",
+    "-w",
+    "-DAPPTOUCH_CORE_ONLY=1"
+  ],
+  "include": [
+    "core/include",
+    "pccontrol"
+  ],
+  "parts": {
+    "touch": {
+      "bundles": [
+        "com.apple.springboard"
+      ],
+      "sources": [
+        "pccontrol/Tweak.xm",
+        "pccontrol/SocketServer.xm",
+        "pccontrol/Touch.xm",
+        "pccontrol/Screen.xm",
+        "pccontrol/Task.xm",
+        "pccontrol/Process.xm",
+        "pccontrol/AlertBox.xm",
+        "pccontrol/Common.xm",
+        "pccontrol/Record.xm",
+        "pccontrol/Play.xm",
+        "pccontrol/Window.xm",
+        "pccontrol/Popup.xm",
+        "pccontrol/Toast.xm",
+        "pccontrol/UIKeyboard.xm",
+        "pccontrol/DeviceInfo.xm",
+        "pccontrol/TouchIndicator/TouchIndicatorWindow.xm",
+        "pccontrol/TouchIndicator/TouchIndicatorView.xm",
+        "pccontrol/TouchIndicator/TouchIndicatorCoordinateView.xm",
+        "pccontrol/TouchIndicator/TouchIndicatorViewList.xm",
+        "pccontrol/ScriptPlayer.xm",
+        "pccontrol/Runner.xm",
+        "pccontrol/TextRecognization/VKOcrManager.xm",
+        "pccontrol/TextRecognization/TextRecognizer.xm",
+        "pccontrol/UpdateCache.xm",
+        "pccontrol/ColorPicker.xm",
+        "pccontrol/TemplateMatch.xm",
+        "pccontrol/ScreenMatch.xm",
+        "pccontrol/Video/ZXDisplayState.xm",
+        "pccontrol/Video/ZXCapturePool.m",
+        "pccontrol/Video/ZXCaptureEngine.m",
+        "pccontrol/Video/ZXVideoProtocol.m",
+        "pccontrol/Video/ZXVideoEncoder.m",
+        "pccontrol/Video/ZXVideoTCPSink.m",
+        "pccontrol/Video/ZXVideoStreamer.m"
+      ],
+      "frameworks": [
+        "AVFoundation",
+        "Accelerate",
+        "CoreImage",
+        "CoreMedia",
+        "CoreVideo",
+        "IOSurface",
+        "ImageIO",
+        "Metal",
+        "QuartzCore",
+        "UIKit",
+        "VideoToolbox",
+        "Foundation",
+        "CoreGraphics",
+        "Vision",
+        "IOKit"
+      ]
+    },
+    "keys": {
+      "bundles": [
+        "com.apple.UIKit"
+      ],
+      "sources": [
+        "appdelegate/Tweak.xm",
+        "appdelegate/UIKeyboard.xm"
+      ],
+      "frameworks": [
+        "Foundation",
+        "UIKit"
+      ]
+    },
+    "runner": {
+      "sources": [
+        "zxtouch-runner/main.m"
+      ],
+      "frameworks": [
+        "Foundation"
+      ]
+    }
+  },
+  "python": "layout/usr/share/zxtouch/python"
+}

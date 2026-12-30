@@ -1,3 +1,4 @@
+#include <objc/runtime.h>
 #include "Screen.h"
 #include "Common.h"
 
@@ -50,7 +51,7 @@ Get the size of the screen and set them.
 
     void (^readOrientation)(void) = ^{
         @try{
-            SpringBoard *springboard = (SpringBoard*)[%c(SpringBoard) sharedApplication];
+            SpringBoard *springboard = (SpringBoard*)[objc_getClass("SpringBoard") sharedApplication];
             screenOrientation = [springboard _frontMostAppOrientation];
             //NSLog(@"com.zjx.springboard: orientation %d", screenOrientation);
         }

@@ -1,3 +1,4 @@
+#include <objc/runtime.h>
 #include "TouchIndicatorWindow.h"
 #include "TouchIndicatorViewList.h"
 #include "../Screen.h"
@@ -125,7 +126,7 @@ static NSString *frontMostAppBundleIdentifier(void)
     __block NSString *bundleIdentifier = nil;
     void (^readBundleIdentifier)(void) = ^{
         @try {
-            SpringBoard *springboard = (SpringBoard*)[%c(SpringBoard) sharedApplication];
+            SpringBoard *springboard = (SpringBoard*)[objc_getClass("SpringBoard") sharedApplication];
             SBApplication *frontApp = nil;
             if ([springboard respondsToSelector:@selector(_accessibilityFrontMostApplication)]) {
                 frontApp = [springboard _accessibilityFrontMostApplication];
@@ -152,7 +153,7 @@ static NSDictionary *frontMostAppInfoDictionary(NSString *bundleIdentifier)
         @try {
             if (!bundleIdentifier || [bundleIdentifier isEqualToString:@"com.apple.springboard"]) return;
 
-            SpringBoard *springboard = (SpringBoard*)[%c(SpringBoard) sharedApplication];
+            SpringBoard *springboard = (SpringBoard*)[objc_getClass("SpringBoard") sharedApplication];
             SBApplication *frontApp = nil;
             if ([springboard respondsToSelector:@selector(_accessibilityFrontMostApplication)]) {
                 frontApp = [springboard _accessibilityFrontMostApplication];

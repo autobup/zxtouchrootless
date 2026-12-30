@@ -1,3 +1,4 @@
+#include <objc/runtime.h>
 #include "Process.h"
 #include "Common.h"
 int (*openApp)(CFStringRef, Boolean);
@@ -34,7 +35,7 @@ id getFrontMostApplication()
     // with the hotkey. Run the block inline when we are already on main.
     void (^fetchBlock)(void) = ^{
         @try{
-            SpringBoard *springboard = (SpringBoard*)[%c(SpringBoard) sharedApplication];
+            SpringBoard *springboard = (SpringBoard*)[objc_getClass("SpringBoard") sharedApplication];
             app = [springboard _accessibilityFrontMostApplication];
             //NSLog(@"com.zjx.springboard: app: %@, id: %@", app, [app displayIdentifier]);
         }

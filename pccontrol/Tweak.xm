@@ -5,7 +5,6 @@
 #include <objc/runtime.h>
 #include <sys/sysctl.h>
 #include <sys/xattr.h>
-#include <substrate.h>
 #include <math.h>
 
 #include <mach/mach.h>
@@ -27,7 +26,9 @@
 
 #include "Touch.h"
 #include "SocketServer.h"
+#if !APPTOUCH_CORE_ONLY
 #include "RemoteDashboardServer.h"
+#endif
 #include "Common.h"
 #include "Screen.h"
 #include "AlertBox.h"
@@ -50,7 +51,9 @@
 
 
 int daemonSock = -1;
+#if !APPTOUCH_CORE_ONLY
 static int remoteDashboardNotificationToken = 0;
+#endif
 
 
 typedef struct　eventInfo_s* eventInfo;
@@ -370,10 +373,9 @@ Boolean init()
     return true;
 }
 
-%hook SBHomeScreenViewController
-
-- (void)viewDidLoad {
-    %orig;
+static void (*originalHomeViewDidLoad)(id, SEL);
+static void homeViewDidLoad(id self, SEL _cmd) {
+    originalHomeViewDidLoad(self, _cmd);
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
@@ -386,7 +388,9 @@ Boolean init()
             [Screen setScreenSize:(width<height?width:height) height:(width>height?width:height)];
             [@"3-screen-set" writeToFile:@"/var/mobile/d3.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
+#if !APPTOUCH_CORE_ONLY
             popupWindow = [[PopupWindow alloc] init];
+#endif
             [@"4-popup-init" writeToFile:@"/var/mobile/d4.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
             initSenderId();
@@ -404,14 +408,22 @@ Boolean init()
     });
 }
 
-%end
-
-%ctor {
-    %init;
+__attribute__((constructor)) static void startTweak(void) {
+    // Plain Objective-C runtime calls, so the core builds without Theos.
+    if (@available(iOS 15.0, *)) {} else return;
+    Class home = objc_getClass("SBHomeScreenViewController");
+    Method method = class_getInstanceMethod(home, @selector(viewDidLoad));
+    if (method) {
+        originalHomeViewDidLoad = (void (*)(id, SEL))method_getImplementation(method);
+        if (!class_addMethod(home, @selector(viewDidLoad), (IMP)homeViewDidLoad, method_getTypeEncoding(method)))
+            method_setImplementation(method, (IMP)homeViewDidLoad);
+    }
+#if !APPTOUCH_CORE_ONLY
     notify_register_dispatch("com.zjx.zxtouch.remote-dashboard-changed", &remoteDashboardNotificationToken, dispatch_get_main_queue(), ^(int token) {
         ZXDashboardReloadConfiguration();
     });
     dispatch_async(dispatch_get_main_queue(), ^{
         ZXDashboardReloadConfiguration();
     });
+#endif
 }
